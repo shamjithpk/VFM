@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Village Farmers Direct Marketplace</title>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-dark: #1b5e20;
+            --secondary: #f9a825;
+            --light-bg: #f4f6f8;
+            --dark-text: #2c3e50;
+            --card-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--light-bg); color: var(--dark-text); line-height: 1.6; }
+
+        header { background-color: var(--primary); color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { font-size: 1.5rem; }
+        nav button { background: white; color: var(--primary); border: none; padding: 0.5rem 1rem; margin-left: 0.5rem; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        nav button:hover { background: #e8f5e9; }
+
+        .banner { background-color: #e8f5e9; border-left: 5px solid var(--primary); padding: 1rem 2rem; margin: 1rem 2rem; }
+        .banner h3 { color: var(--primary-dark); margin-bottom: 0.5rem; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+        .view { display: none; }
+        .view.active { display: block; }
+
+        .filter-section { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: var(--card-shadow); margin-bottom: 2rem; }
+        .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .filter-grid input, .filter-grid select { padding: 0.6rem; border: 1px solid #ccc; border-radius: 4px; width: 100%; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+        .card { background: white; border-radius: 8px; overflow: hidden; box-shadow: var(--card-shadow); position: relative; }
+        .card img { width: 100%; height: 180px; object-fit: cover; }
+        .card-body { padding: 1rem; }
+        .badge { display: inline-block; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem; }
+        .badge-premium { background: #e8f5e9; color: var(--primary-dark); }
+        .badge-semi { background: #fff8e1; color: #f57f17; }
+        .badge-medium { background: #e3f2fd; color: #1565c0; }
+        .badge-low { background: #ffebee; color: #c62828; }
+
+        .price-tag { font-size: 1.25rem; color: var(--primary-dark); font-weight: bold; }
+        .ref-price { font-size: 0.85rem; color: #777; text-decoration: line-through; margin-left: 0.5rem; }
+
+        form { background: white; padding: 2rem; border-radius: 8px; box-shadow: var(--card-shadow); max-width: 600px; margin: 0 auto; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 4px; }
+        .btn-submit { background: var(--primary); color: white; border: none; padding: 0.8rem 1.5rem; font-size: 1rem; border-radius: 4px; cursor: pointer; width: 100%; }
+        .btn-submit:hover { background: var(--primary-dark); }
+
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: var(--card-shadow); }
+        th, td { border: 1px solid #ddd; padding: 0.8rem; text-align: left; }
+        th { background-color: var(--primary); color: white; }
+
+        .qty-input { width: 80px; padding: 0.4rem; margin-right: 0.5rem; }
+        .btn-action { background: var(--secondary); border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌾 Village Farmers Market</h1>
+        <nav>
+            <button onclick="switchView('marketplaceView')">Public Marketplace</button>
+            <button onclick="switchView('farmersView')">Farmers Directory</button>
+            <button onclick="switchView('farmerPortalView')">Farmer Portal</button>
+            <button onclick="switchView('adminPortalView')">Authorization Admin</button>
+        </nav>
+    </header>
+
+    <div class="banner">
+        <h3>📢 Government Schemes & Local Agriculture Announcements</h3>
+        <p>1. PM-KUSUM Scheme: Solar pump subsidies open for applications until end of month.</p>
+        <p>2. Soil Health Card Drive: Free soil testing camp at Village Panchayat Hall on Sunday.</p>
+    </div>
+
+    <div class="container">
+        
+        <!-- PUBLIC MARKETPLACE VIEW -->
+        <div id="marketplaceView" class="view active">
+            <div class="filter-section">
+                <h2>Find Fresh Produce Near You</h2>
+                <div class="filter-grid">
+                    <input type="text" id="searchItem" placeholder="Search item (e.g. Tomato)..." oninput="applyFilters()">
+                    <select id="filterFarmer" onchange="applyFilters()">
+                        <option value="">All Farmers</option>
+                    </select>
+                    <select id="filterLocation" onchange="applyFilters()">
+                        <option value="">All Locations</option>
+                    </select>
+                    <select id="filterQuality" onchange="applyFilters()">
+                        <option value="">All Qualities</option>
+                        <option value="Premium">Premium</option>
+                        <option value="Semi">Semi</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid" id="produceGrid"></div>
+        </div>
+
+        <!-- FARMERS DIRECTORY VIEW -->
+        <div id="farmersView" class="view">
+            <h2 style="margin-bottom: 1rem;">Registered Local Farmers</h2>
+            <div class="grid" id="farmerProfilesGrid"></div>
+        </div>
+
+        <!-- FARMER PORTAL VIEW -->
+        <div id="farmerPortalView" class="view">
+            <h2 style="margin-bottom: 1rem;">Farmer Dashboard</h2>
+            <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <h3>Add New Produce Listing</h3>
+                    <form id="addListingForm" onsubmit="handleAddListing(event)">
+                        <div class="form-group">
+                            <label>Select Farmer Profile</label>
+                            <select id="postFarmerSelect" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Item Name (Pre-added by Admin)</label>
+                            <select id="itemSelect" onchange="updateRefPriceDisplay()" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Admin Market Reference Price</label>
+                            <input type="text" id="refPriceDisplay" value="Select item" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Quality Grade</label>
+                            <select id="qualitySelect" required>
+                                <option value="Premium">Premium</option>
+                                <option value="Semi">Semi</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Available Quantity (KG)</label>
+                            <input type="number" id="qtyInput" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Expected Price per KG (₹)</label>
+                            <input type="number" id="priceInput" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Crop Image URL</label>
+                            <input type="url" id="imageInput" placeholder="https://..." required>
+                        </div>
+                        <button type="submit" class="btn-submit">Publish Item</button>
+                    </form>
+                </div>
+
+                <div style="flex: 2; min-width: 300px;">
+                    <h3>Manage Active Stock (Quick Reduce Quantity)</h3>
+                    <table style="margin-top: 1rem;">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Farmer</th>
+                                <th>Current Stock</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- AUTHORIZATION ADMIN PORTAL -->
+        <div id="adminPortalView" class="view">
+            <h2 style="margin-bottom: 1rem;">Authorization Admin - Review & Verification Queue</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Farmer</th>
+                        <th>Quality</th>
+                        <th>Listed Price</th>
+                        <th>Status</th>
+                        <th>Verify / Override</th>
+                    </tr>
+                </thead>
+                <tbody id="adminTableBody"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        // MASTER DATA (SIMULATED DB STATE)
+        const masterCategories = [
+            { id: 1, name: 'Tomato', type: 'Vegetable', refPrice: 30 },
+            { id: 2, name: 'Mango (Alphonso)', type: 'Fruit', refPrice: 120 },
+            { id: 3, name: 'Potato', type: 'Vegetable', refPrice: 25 },
+            { id: 4, name: 'Banana', type: 'Fruit', refPrice: 40 }
+        ];
+
+        let farmers = [
+            { id: 1, name: 'Farmer 1 (Ramesh)', farmType: 'Organic', location: 'North Sector', phone: '+91 9876543210', photo: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=400' },
+            { id: 2, name: 'Farmer 2 (Suresh)', farmType: 'Mixed Agro', location: 'East Sector', phone: '+91 9876543211', photo: 'https://images.unsplash.com/photo-1592417817098-8f3d6ef23a28?w=400' },
+            { id: 3, name: 'Farmer 3 (Mahesh)', farmType: 'Fruit Orchard', location: 'South Sector', phone: '+91 9876543212', photo: 'https://images.unsplash.com/photo-1589923188900-85dae523342b?w=400' },
+            { id: 4, name: 'Farmer 4 (Ganesh)', farmType: 'Hydroponics', location: 'West Sector', phone: '+91 9876543213', photo: 'https://images.unsplash.com/photo-1530507629858-e4977d30e9e0?w=400' },
+            { id: 5, name: 'Farmer 5 (Rajesh)', farmType: 'Conventional', location: 'Central Road', phone: '+91 9876543214', photo: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400' }
+        ];
+
+        let listings = [
+            { id: 101, farmerId: 1, categoryId: 1, quality: 'Premium', qty: 150, price: 32, image: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400', verified: true },
+            { id: 102, farmerId: 2, categoryId: 2, quality: 'Semi', qty: 200, price: 110, image: 'https://images.unsplash.com/photo-1553279768-865429fa0078?w=400', verified: true },
+            { id: 103, farmerId: 3, categoryId: 4, quality: 'Medium', qty: 80, price: 38, image: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400', verified: false }
+        ];
+
+        // INITIALIZATION
+        window.onload = function() {
+            populateDropdowns();
+            renderMarketplace();
+            renderFarmersDirectory();
+            renderInventoryTable();
+            renderAdminTable();
+        };
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+
+        function populateDropdowns() {
+            const farmerSelects = [document.getElementById('filterFarmer'), document.getElementById('postFarmerSelect')];
+            const locationSelect = document.getElementById('filterLocation');
+            const itemSelect = document.getElementById('itemSelect');
+
+            const locations = [...new Set(farmers.map(f => f.location))];
+
+            farmers.forEach(f => {
+                farmerSelects.forEach(s => s.innerHTML += `<option value="${f.id}">${f.name}</option>`);
+            });
+
+            locations.forEach(loc => {
+                locationSelect.innerHTML += `<option value="${loc}">${loc}</option>`;
+            });
+
+            masterCategories.forEach(c => {
+                itemSelect.innerHTML += `<option value="${c.id}">${c.name} (${c.type})</option>`;
+            });
+
+            updateRefPriceDisplay();
+        }
+
+        function updateRefPriceDisplay() {
+            const selectedId = parseInt(document.getElementById('itemSelect').value);
+            const item = masterCategories.find(c => c.id === selectedId);
+            if (item) {
+                document.getElementById('refPriceDisplay').value = `₹${item.refPrice} / KG`;
+            }
+        }
+
+        // RENDER FUNCTIONS
+        function renderMarketplace() {
+            const grid = document.getElementById('produceGrid');
+            grid.innerHTML = '';
+
+            const searchVal = document.getElementById('searchItem').value.toLowerCase();
+            const farmerVal = document.getElementById('filterFarmer').value;
+            const locationVal = document.getElementById('filterLocation').value;
+            const qualityVal = document.getElementById('filterQuality').value;
+
+            const filtered = listings.filter(item => {
+                const farmer = farmers.find(f => f.id === item.farmerId);
+                const category = masterCategories.find(c => c.id === item.categoryId);
+
+                const matchesSearch = category.name.toLowerCase().includes(searchVal);
+                const matchesFarmer = farmerVal === '' || item.farmerId === parseInt(farmerVal);
+                const matchesLocation = locationVal === '' || farmer.location === locationVal;
+                const matchesQuality = qualityVal === '' || item.quality === qualityVal;
+
+                return matchesSearch && matchesFarmer && matchesLocation && matchesQuality;
+            });
+
+            filtered.forEach(item => {
+                const farmer = farmers.find(f => f.id === item.farmerId);
+                const category = masterCategories.find(c => c.id === item.categoryId);
+
+                grid.innerHTML += `
+                    <div class="card">
+                        <img src="${item.image}" alt="${category.name}">
+                        <div class="card-body">
+                            <span class="badge badge-${item.quality.toLowerCase()}">${item.quality} Quality</span>
+                            ${item.verified ? '<span class="badge badge-premium">✓ Verified</span>' : ''}
+                            <h3>${category.name}</h3>
+                            <p><strong>Farmer:</strong> ${farmer.name}</p>
+                            <p><strong>Location:</strong> ${farmer.location}</p>
+                            <p><strong>Available Qty:</strong> ${item.qty} KG</p>
+                            <p style="margin-top: 0.5rem;">
+                                <span class="price-tag">₹${item.price}/KG</span>
+                                <span class="ref-price">Market Ref: ₹${category.refPrice}</span>
+                            </p>
+                            <p style="font-size: 0.85rem; color: #555; margin-top: 0.4rem;">📞 Contact: ${farmer.phone}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function applyFilters() {
+            renderMarketplace();
+        }
+
+        function renderFarmersDirectory() {
+            const grid = document.getElementById('farmerProfilesGrid');
+            grid.innerHTML = '';
+
+            farmers.forEach(f => {
+                grid.innerHTML += `
+                    <div class="card">
+                        <img src="${f.photo}" alt="${f.name}">
+                        <div class="card-body">
+                            <h3>${f.name}</h3>
+                            <p><strong>Farm Type:</strong> ${f.farmType}</p>
+                            <p><strong>Address/Location:</strong> ${f.location}</p>
+                            <p><strong>Contact:</strong> ${f.phone}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function handleAddListing(e) {
+            e.preventDefault();
+            const farmerId = parseInt(document.getElementById('postFarmerSelect').value);
+            const categoryId = parseInt(document.getElementById('itemSelect').value);
+            const quality = document.getElementById('qualitySelect').value;
+            const qty = parseFloat(document.getElementById('qtyInput').value);
+            const price = parseFloat(document.getElementById('priceInput').value);
+            const image = document.getElementById('imageInput').value;
+
+            const newListing = {
+                id: Date.now(),
+                farmerId,
+                categoryId,
+                quality,
+                qty,
+                price,
+                image,
+                verified: false
+            };
+
+            listings.push(newListing);
+            alert('Produce published successfully! Submitted to Authorization Admin for verification.');
+            
+            renderMarketplace();
+            renderInventoryTable();
+            renderAdminTable();
+            switchView('marketplaceView');
+        }
+
+        function renderInventoryTable() {
+            const tbody = document.getElementById('inventoryTableBody');
+            tbody.innerHTML = '';
+
+            listings.forEach(item => {
+                const farmer = farmers.find(f => f.id === item.farmerId);
+                const category = masterCategories.find(c => c.id === item.categoryId);
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${category.name}</td>
+                        <td>${farmer.name}</td>
+                        <td><strong>${item.qty} KG</strong></td>
+                        <td>
+                            <input type="number" id="reduceQty_${item.id}" class="qty-input" placeholder="Qty">
+                            <button class="btn-action" onclick="reduceStock(${item.id})">Reduce Sale</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function reduceStock(listingId) {
+            const input = document.getElementById(`reduceQty_${listingId}`);
+            const reduceBy = parseFloat(input.value);
+
+            if (isNaN(reduceBy) || reduceBy <= 0) {
+                alert('Please enter a valid quantity.');
+                return;
+            }
+
+            const listing = listings.find(l => l.id === listingId);
+            if (listing) {
+                if (reduceBy > listing.qty) {
+                    alert('Cannot reduce more than available stock.');
+                    return;
+                }
+                listing.qty -= reduceBy;
+                renderInventoryTable();
+                renderMarketplace();
+                alert('Stock updated successfully!');
+            }
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('adminTableBody');
+            tbody.innerHTML = '';
+
+            listings.forEach(item => {
+                const farmer = farmers.find(f => f.id === item.farmerId);
+                const category = masterCategories.find(c => c.id === item.categoryId);
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${category.name}</td>
+                        <td>${farmer.name}</td>
+                        <td>${item.quality}</td>
+                        <td>₹${item.price}</td>
+                        <td>${item.verified ? '✅ Verified' : '⏳ Pending'}</td>
+                        <td>
+                            <button class="btn-action" onclick="toggleVerify(${item.id})">
+                                ${item.verified ? 'Unverify' : 'Verify & Approve'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function toggleVerify(id) {
+            const item = listings.find(l => l.id === id);
+            if (item) {
+                item.verified = !item.verified;
+                renderAdminTable();
+                renderMarketplace();
+            }
+        }
+    </script>
+</body>
+</html>
